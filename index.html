@@ -612,6 +612,15 @@ document.querySelector('.controls').addEventListener('contextmenu',e=>e.preventD
 ['gesturestart','gesturechange','gestureend'].forEach(type=> document.addEventListener(type,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefault(); },{passive:false});
 [document.getElementById('shell'),document.querySelector('.controls')].forEach(el=> el.addEventListener('dblclick',e=>e.preventDefault()));
+// iOS Safari は user-scalable=no や touch-action を無視してダブルタップ拡大することがあるので、
+// 連続タップの2回目は既定動作(拡大)を止める。止めると click も出なくなるため、ボタン類は手動で click する。
+let lastTouchEnd=0;
+document.addEventListener('touchend',e=>{
+  const now=performance.now(), quick=now-lastTouchEnd<350; lastTouchEnd=now;
+  if(!quick||!e.cancelable) return;
+  e.preventDefault();
+  const b=e.target&&e.target.closest&&e.target.closest('button,a,input,select,label'); if(b) b.click();
+},{passive:false});
 updateImmersive();
 </script>
 </body>
