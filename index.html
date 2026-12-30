@@ -95,7 +95,8 @@ body.immersive .panel h1{font-size:22px;margin:2px 0 4px}
 body.immersive .panel h1 br{display:none}
 body.immersive .panel p{font-size:12px;line-height:1.5;margin:4px 0}
 body.immersive .panel .btn{min-height:44px;padding:9px 18px;font-size:15px}
-body.immersive .stage-select{margin:6px 0 8px}
+body.immersive .stage-select{margin:6px 0 8px;gap:6px}
+body.immersive .stage-btn{min-height:36px;padding:5px 9px;font-size:12px}
 body.immersive .controls{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;pointer-events:none;
   padding:0 max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 body.immersive .controls>*{pointer-events:auto}
@@ -125,7 +126,7 @@ body.immersive .hint .mini-btn{margin:0;padding:6px 10px;font-size:11px;line-hei
     <div class="hud">
       <div>SCORE<br><b id="hudScore">000000</b></div>
       <div style="text-align:center">🪙 × <b id="hudCoins">00</b></div>
-      <div style="text-align:center">STAGE<br><b id="hudStage">1/6</b></div>
+      <div style="text-align:center">STAGE<br><b id="hudStage">1/8</b></div>
       <div style="text-align:center">TIME<br><b id="hudTime">300</b></div>
       <div style="text-align:right">LIFE<br><b id="hudLife">♥♥♥</b></div>
     </div>
@@ -172,7 +173,7 @@ body.immersive .hint .mini-btn{margin:0;padding:6px 10px;font-size:11px;line-hei
   <div class="info">
     <div class="card"><h3>🦶 踏んで倒そう</h3><p>紫の敵「ムッスー」は上から踏むと +200点。着地せずに連続で踏むと得点が倍々に！横からぶつかるとライフが1つ減ります。</p></div>
     <div class="card"><h3>⭐ ★ボックスのコツ</h3><p>ジャンプして頭で下から叩くとコインが飛び出します。木箱は頭突きで揺れます。切り株の上にも乗れます。</p></div>
-    <div class="card"><h3>🏁 ゴールと記録</h3><p>一番右のゴールゲートをくぐるとステージクリア。全6ステージで、進むほど穴が広く敵も速くなります。残りタイムはボーナス点に！</p></div>
+    <div class="card"><h3>🏁 ゴールと記録</h3><p>一番右のゴールゲートをくぐるとステージクリア。全8ステージで、進むほど穴が広く敵も速くなります。残りタイムはボーナス点に！</p></div>
   </div>
 </div>
 
@@ -222,12 +223,24 @@ const BGM=[
                   G5/1 B5/1 D6/2 G6/2 F#6/1 D6/1  E6/2 B5/1 G5/1 B5/2 r/2
                   C6/1 E6/1 G6/2 F#6/1 A6/1 D6/2  G6/3 D6/1 G6/2 r/2`),
     bass:parseBass('G2 G2 E2 E2 C3 C3 D3 D3 G2 G2 E2 E2 C3 D3 G2 G2') },
-  { bpm:164, wave:'sawtooth', // 火山のふもと：速くて緊迫した最終ステージ
+  { bpm:164, wave:'sawtooth', // 火山のふもと：速くて緊迫した曲
     mel:parseMel(`C5/1 C5/1 Eb5/1 G5/1 C6/2 Bb5/1 G5/1  Ab5/2 C6/1 Ab5/1 Eb5/2 F5/2
                   Bb5/1 Bb5/1 D6/1 F6/1 D6/2 Bb5/2      G5/1 B5/1 D6/2 G6/1 F6/1 D6/2
                   C6/1 Eb6/1 G6/2 F6/1 Eb6/1 C6/2       Ab5/1 C6/1 Eb6/2 D6/1 C6/1 Ab5/2
                   G5/2 B5/1 D6/1 F6/2 D6/1 B5/1         C6/4 G5/2 r/2`),
     bass:parseBass('C3 C3 Ab2 Ab2 Bb2 Bb2 G2 G2 C3 C3 Ab2 Ab2 G2 G2 C3 C3') },
+  { bpm:132, wave:'triangle', // 桜ふぶきの丘：やわらかく華やかに
+    mel:parseMel(`A5/2 C6/1 D6/1 F6/2 D6/1 C6/1   A5/2 G5/1 A5/1 C6/2 A5/2
+                  Bb5/2 D6/1 F6/1 G6/2 F6/1 D6/1  C6/3 D6/1 C6/2 r/2
+                  D6/1 F6/1 A6/2 G6/1 F6/1 D6/2   C6/2 A5/1 C6/1 F6/2 E6/1 C6/1
+                  Bb5/1 D6/1 G6/2 E6/1 C6/1 E6/2  F6/4 C6/2 r/2`),
+    bass:parseBass('F2 F2 D3 D3 Bb2 Bb2 C3 C3 D3 D3 F2 F2 Bb2 C3 F2 F2') },
+  { bpm:168, wave:'square', // 星くずの城：速くて勇ましい最終ステージ
+    mel:parseMel(`E5/1 B5/1 E6/2 D6/1 B5/1 G5/2      C6/1 E6/1 G6/2 F#6/1 E6/1 C6/2
+                  D6/1 D6/1 F#6/1 A6/1 F#6/2 D6/2    B5/1 D#6/1 F#6/2 B6/1 A6/1 F#6/2
+                  E6/1 G6/1 B6/2 A6/1 G6/1 E6/2      C6/1 E6/1 A6/2 G6/1 E6/1 C6/2
+                  B5/2 D#6/1 F#6/1 A6/2 F#6/1 D#6/1  E6/4 B5/2 r/2`),
+    bass:parseBass('E2 E2 C3 C3 D3 D3 B2 B2 E2 E2 A2 A2 B2 B2 E2 E2') },
 ];
 let bgmTimer=null, bgmOut=null, bgmSong=null, bgmStep=0, bgmNext=0, noiseBuf=null;
 function bgmNote(f,t,dur,type,vol){ const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(vol,t); g.gain.setValueAtTime(vol,t+dur*0.7); g.gain.linearRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(bgmOut); o.start(t); o.stop(t+dur+0.02); }
@@ -322,6 +335,24 @@ const STAGES=[
     coins:[[250,210,3],[585,250,3],[790,210,3],[1215,250,3],[1410,210,3],[1885,250,3],[2090,210,3],[2265,250,2],[2635,250,3],[2830,210,3],[3005,250,2],[3435,250,3],[3630,210,3],[4165,250,3],[4370,210,3],[4545,250,2],[4945,250,3],[5150,210,3],[5655,250,3],[5850,210,3],[6385,250,3],[6590,210,3]],
     enemies:[440,940,1040,1560,1744,2360,2460,3060,3304,3800,3984,4660,4760,5320,5504,6020,6204,6740,6924,7180],
     stairsX:7280 },
+  { name:'桜ふぶきの丘', time:300, worldW:8200, enemySpeed:1.9, wake:true,
+    theme:{sky:['#FF9EBB','#FFC9DE','#FFF0F5'], sun:'#FFFFFF', glow:'rgba(255,255,255,0.55)', cloud:'rgba(255,255,255,0.85)', hill1:'#E86A92', hill2:'#F7A1C4', dirt:'#7A4A5A', dirt2:'#9C6478', grass:'#F78FB3', grass2:'#FFC1D6', pole:'#222', stars:false},
+    ground:[[0,560],[700,1240],[1390,1900],[2050,2640],[2790,3300],[3460,4040],[4190,4700],[4860,5420],[5570,6080],[6240,6800],[6950,8200]],
+    pipes:[[1060,84],[1740,96],[3120,84],[3840,96],[5220,84],[5900,96],[7300,96]],
+    blocks:[[240,264,'q'],[280,264,'b'],[320,264,'q'],[780,264,'b'],[820,264,'q'],[860,264,'b'],[820,184,'q'],[1470,264,'q'],[1510,264,'b'],[1550,264,'q'],[2130,264,'b'],[2170,264,'q'],[2210,264,'b'],[2870,264,'q'],[2910,264,'b'],[2950,264,'q'],[2910,184,'q'],[3540,264,'b'],[3580,264,'q'],[3620,264,'b'],[4270,264,'q'],[4310,264,'b'],[4350,264,'q'],[4940,264,'b'],[4980,264,'q'],[5020,264,'b'],[4980,184,'q'],[5650,264,'q'],[5690,264,'b'],[5730,264,'q'],[6320,264,'b'],[6360,264,'q'],[6400,264,'b'],[7030,264,'q'],[7070,264,'b'],[7110,264,'q'],[7070,184,'q']],
+    platforms:[[2320,300,80],[4460,300,80],[6520,300,80]],
+    coins:[[250,210,3],[585,250,3],[795,130,3],[1270,250,3],[1480,210,3],[1930,250,3],[2140,210,3],[2325,250,2],[2670,250,3],[2885,130,3],[3335,250,3],[3550,210,3],[4070,250,3],[4280,210,3],[4465,250,2],[4735,250,3],[4955,130,3],[5450,250,3],[5660,210,3],[6115,250,3],[6330,210,3],[6525,250,2],[6830,250,3],[7045,130,3]],
+    enemies:[440,960,1180,1650,1830,2420,2540,3040,3240,3740,3960,4500,4620,5140,5350,5820,6020,6560,6700,7220,7420,7520,7620],
+    stairsX:7700 },
+  { name:'星くずの城', time:300, worldW:9300, enemySpeed:2.1, wake:true,
+    theme:{sky:['#05010F','#2A0F4F','#6A2C91'], sun:'#E0C3FC', glow:'rgba(224,195,252,0.4)', cloud:'rgba(160,120,220,0.3)', hill1:'#1B0B33', hill2:'#33155C', dirt:'#2A2140', dirt2:'#463866', grass:'#FBD000', grass2:'#FFE98A', pole:'#E5E7EB', stars:true},
+    ground:[[0,520],[670,1180],[1340,1640],[1800,2320],[2480,2780],[2940,3480],[3650,4160],[4320,4620],[4780,5300],[5470,5980],[6140,6440],[6600,7140],[7310,7820],[7980,9300]],
+    pipes:[[1000,96],[2140,84],[3980,96],[5100,84],[6940,96],[7640,84],[8340,96]],
+    blocks:[[240,264,'q'],[280,264,'b'],[320,264,'q'],[750,264,'b'],[790,264,'q'],[830,264,'b'],[790,184,'q'],[1880,264,'q'],[1920,264,'b'],[1960,264,'q'],[3020,264,'b'],[3060,264,'q'],[3100,264,'b'],[3060,184,'q'],[3730,264,'q'],[3770,264,'b'],[3810,264,'q'],[4860,264,'b'],[4900,264,'q'],[4940,264,'b'],[5550,264,'q'],[5590,264,'b'],[5630,264,'q'],[5590,184,'q'],[6680,264,'b'],[6720,264,'q'],[6760,264,'b'],[7390,264,'q'],[7430,264,'b'],[7470,264,'q'],[7430,184,'q'],[8060,264,'b'],[8100,264,'q'],[8140,264,'b']],
+    platforms:[[3220,300,80],[5740,300,80],[8480,300,80]],
+    coins:[[250,210,3],[550,250,3],[765,130,3],[1215,250,3],[1440,320,3],[1675,250,3],[1890,210,3],[2355,250,3],[2580,320,3],[2815,250,3],[3035,130,3],[3225,250,2],[3520,250,3],[3740,210,3],[4195,250,3],[4420,320,3],[4655,250,3],[4870,210,3],[5340,250,3],[5565,130,3],[5745,250,2],[6015,250,3],[6240,320,3],[6475,250,3],[6690,210,3],[7180,250,3],[7405,130,3],[7855,250,3],[8070,210,3],[8485,250,2]],
+    enemies:[430,920,1120,1560,2060,2260,2700,3300,3400,3900,4100,4540,5020,5230,5800,5900,6360,6860,7080,7560,7760,8260,8460,8560,8660,8740],
+    stairsX:8800 },
 ];
 // URL に ?stage=2 のように付けると、そのステージから始められる（動作確認用）
 const START_STAGE=Math.max(0,Math.min(STAGES.length-1,(parseInt(new URLSearchParams(location.search).get('stage'),10)||1)-1));
