@@ -3,7 +3,7 @@
 <head>
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
 <meta name="color-scheme" content="light dark"/>
 <link rel="icon" href="data:,">
 <title>横スクロールアクションゲーム</title>
@@ -69,6 +69,11 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#5C94FC
 .progress{height:10px;background:#E5E7EB;border-radius:999px;overflow:hidden;margin-top:12px;border:1px solid var(--line)}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));width:0%}
 .progress-label{display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-top:6px;color:var(--muted)}
+/* ===== 操作中に画面が拡大しないようにする(ダブルタップ・ピンチ・長押しメニューを無効化) ===== */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+.game-shell,.controls{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.overlay{touch-action:pan-y}
+body.immersive{touch-action:none}
 /* ===== 横向き全画面レイアウト(スマホ横持ち / 全画面表示中) ===== */
 .mini-btn{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
 body.immersive{overflow:hidden;background:#000;overscroll-behavior:none}
@@ -300,10 +305,36 @@ function updateHUD(){
 }
 const keys={left:false,right:false,jump:false};
 let jumpHeld=false;
-window.addEventListener('keydown',e=>{ if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code)) e.preventDefault(); if(e.code==='ArrowLeft'||e.code==='KeyA') keys.left=true; if(e.code==='ArrowRight'||e.code==='KeyD') keys.right=true; if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){ if(!keys.jump) player && (player.jumpBuf=8); keys.jump=true; jumpHeld=true; }});
-window.addEventListener('keyup',e=>{ if(e.code==='ArrowLeft'||e.code==='KeyA') keys.left=false; if(e.code==='ArrowRight'||e.code==='KeyD') keys.right=false; if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){ keys.jump=false; jumpHeld=false; }});
-function bindBtn(id,prop){ const el=document.getElementById(id); const on=e=>{e.preventDefault(); el.classList.add('active'); if(prop==='jump'&&!keys.jump&&player) player.jumpBuf=8; keys[prop]=true; if(prop==='jump') jumpHeld=true;}; const off=e=>{e.preventDefault(); el.classList.remove('active'); keys[prop]=false; if(prop==='jump') jumpHeld=false;}; el.addEventListener('pointerdown',on); el.addEventListener('pointerup',off); el.addEventListener('pointerleave',off); el.addEventListener('pointercancel',off); }
-bindBtn('btnLeft','left'); bindBtn('btnRight','right'); bindBtn('btnJump','jump');
+// 入力はキーボード(kb)・タッチボタン(touchPtrs: 指ごとに今押しているボタン)・画面タップ(tapJump)を別々に持ち、
+// syncKeys() で毎回まとめ直す。「離した」イベントを1つ取りこぼしても押しっぱなしにならないようにするため。
+const kb={left:false,right:false,jump:false}, touchPtrs=new Map();
+let tapJump=false;
+const ctrlBtns=[['btnLeft','left'],['btnRight','right'],['btnJump','jump']].map(([id,prop])=>[document.getElementById(id),prop]);
+function syncKeys(){
+  const t={left:false,right:false,jump:false}; touchPtrs.forEach(prop=>{ if(prop) t[prop]=true; });
+  const wasJump=keys.jump;
+  keys.left=kb.left||t.left; keys.right=kb.right||t.right; keys.jump=kb.jump||t.jump||tapJump; jumpHeld=keys.jump;
+  if(keys.jump && !wasJump && player) player.jumpBuf=8;
+  ctrlBtns.forEach(([el,prop])=> el.classList.toggle('active',t[prop]));
+}
+function releaseTouches(){ if(touchPtrs.size){ touchPtrs.clear(); syncKeys(); } }
+function releaseAllInput(){ touchPtrs.clear(); kb.left=kb.right=kb.jump=false; tapJump=false; syncKeys(); }
+function keyProp(code){ return (code==='ArrowLeft'||code==='KeyA')?'left':(code==='ArrowRight'||code==='KeyD')?'right':(code==='Space'||code==='ArrowUp'||code==='KeyW')?'jump':null; }
+window.addEventListener('keydown',e=>{ if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code)) e.preventDefault(); const prop=keyProp(e.code); if(prop){ kb[prop]=true; syncKeys(); } });
+window.addEventListener('keyup',e=>{ const prop=keyProp(e.code); if(prop){ kb[prop]=false; syncKeys(); } });
+function ctrlPropAt(x,y){ const hit=document.elementFromPoint(x,y); if(!hit) return null; for(const [el,prop] of ctrlBtns){ if(el===hit||el.contains(hit)) return prop; } return null; }
+ctrlBtns.forEach(([el,prop])=>{
+  el.addEventListener('pointerdown',e=>{ e.preventDefault(); touchPtrs.set(e.pointerId,prop); try{ el.setPointerCapture(e.pointerId); }catch(_){} syncKeys(); });
+  // 指を離さずに ◀ ▶ の間を滑らせたら、今触れている方に切り替える(ボタンの外に出たら離した扱い)
+  el.addEventListener('pointermove',e=>{ if(!touchPtrs.has(e.pointerId)) return; const cur=touchPtrs.get(e.pointerId); if(cur==='jump') return;
+    const at=ctrlPropAt(e.clientX,e.clientY), next=(at==='left'||at==='right')?at:null; if(next!==cur){ touchPtrs.set(e.pointerId,next); syncKeys(); } });
+  el.addEventListener('lostpointercapture',e=>{ if(touchPtrs.delete(e.pointerId)) syncKeys(); });
+});
+['pointerup','pointercancel'].forEach(type=> window.addEventListener(type,e=>{ if(touchPtrs.delete(e.pointerId)) syncKeys(); }));
+// 保険: 画面から指が全部離れた・タブやアプリを切り替えた・画面を回転した ときは必ず全部離す
+['touchend','touchcancel'].forEach(type=> window.addEventListener(type,e=>{ if(e.touches.length===0) releaseTouches(); },{passive:true}));
+window.addEventListener('blur',releaseAllInput); window.addEventListener('pagehide',releaseAllInput); window.addEventListener('orientationchange',releaseTouches);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) releaseAllInput(); });
 
 function rectHit(a,b){ return a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y; }
 function addParticles(x,y,color,n=10){ for(let i=0;i<n;i++) particles.push({x,y,vx:(Math.random()-0.5)*4,vy:-Math.random()*4-1,life:22+Math.random()*14,color,size:3+Math.random()*4}); }
@@ -489,7 +520,8 @@ document.getElementById('menuBtn').addEventListener('click',()=>{ state='menu'; 
 document.getElementById('continueBtn').addEventListener('click',continueGame);
 document.getElementById('soundBtn').addEventListener('click',e=>{ soundOn=!soundOn; e.target.textContent=soundOn?'🔊 サウンド ON':'🔇 サウンド OFF'; if(bgmOut) bgmOut.gain.value=soundOn?1:0; if(soundOn) sCoin(); });
 // click canvas to focus / also tap jump? canvas tap = jump buffer
-canvas.addEventListener('pointerdown',()=>{ if(state==='playing'&&player) player.jumpBuf=8; keys.jump=true; jumpHeld=true; setTimeout(()=>{keys.jump=false; jumpHeld=false;},180); });
+let tapTimer=0;
+canvas.addEventListener('pointerdown',()=>{ if(state==='playing'&&player) player.jumpBuf=8; tapJump=true; syncKeys(); clearTimeout(tapTimer); tapTimer=setTimeout(()=>{ tapJump=false; syncKeys(); },180); });
 // ===== 横向き全画面レイアウト =====
 // スマホを横向きにしたとき、または全画面表示中は body.immersive を付けて画面いっぱいに表示する
 const mqImmersive=window.matchMedia('(orientation:landscape) and (max-height:520px)');
@@ -505,6 +537,11 @@ document.querySelectorAll('.fs-btn').forEach(b=>{ if(fsRequest) b.addEventListen
 if(mqImmersive.addEventListener) mqImmersive.addEventListener('change',updateImmersive); else mqImmersive.addListener(updateImmersive);
 document.addEventListener('fullscreenchange',updateImmersive); document.addEventListener('webkitfullscreenchange',updateImmersive);
 document.querySelector('.controls').addEventListener('contextmenu',e=>e.preventDefault());
+// ===== 拡大防止 =====
+// iOS Safari はピンチ拡大を gesture* イベントで止める。ゲーム画面・操作ボタン周辺でのダブルタップ拡大も止める。
+['gesturestart','gesturechange','gestureend'].forEach(type=> document.addEventListener(type,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefault(); },{passive:false});
+[document.getElementById('shell'),document.querySelector('.controls')].forEach(el=> el.addEventListener('dblclick',e=>e.preventDefault()));
 updateImmersive();
 </script>
 </body>
