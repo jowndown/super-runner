@@ -467,7 +467,7 @@ function step(dt){
   if(Math.abs(player.vx)>0.2 && player.onGround) player.walk+=Math.abs(player.vx)*0.06;
   if(player.jumpBuf>0) player.jumpBuf--;
   if(player.onGround) player.coyote=7; else if(player.coyote>0) player.coyote--;
-  if(player.jumpBuf>0 && player.coyote>0){ player.vy=-11.2; player.onGround=false; player.coyote=0; player.jumpBuf=0; player.sq=0.2; sJump(); addParticles(player.x+15,player.y+player.h,'#fff',5); }
+  if(player.jumpBuf>0 && player.coyote>0){ player.vy=-12; /* 最高到達点は約125px。地面から高さ116pxの箱(y=264)に乗れる強さ */ player.onGround=false; player.coyote=0; player.jumpBuf=0; player.sq=0.2; sJump(); addParticles(player.x+15,player.y+player.h,'#fff',5); }
   if(!jumpHeld && player.vy<-4) player.vy=-4; // variable jump
   player.vy+=0.55; if(player.vy>13) player.vy=13;
   if(player.inv>0) player.inv--; player.sq*=0.82;
