@@ -40,10 +40,14 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#5C94FC
 .btn{appearance:none;border:3px solid #1E2430;border-radius:999px;background:#E60012;color:#fff;font-weight:900;font-size:16px;padding:12px 22px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #1E2430}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1E2430}
 .btn.secondary{background:#fff;color:#1E2430}
+.stage-select{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 12px}
+.stage-btn{appearance:none;border:2px solid #1E2430;border-radius:12px;background:#fff;color:#1E2430;font-family:inherit;font-weight:800;font-size:13px;padding:8px 12px;min-height:44px;cursor:pointer}
+.stage-btn.selected{background:#FBD000;box-shadow:0 3px 0 #1E2430}
 .keys{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
 .key{background:#1E2430;color:#fff;border-radius:8px;padding:6px 9px;font-size:12px;font-weight:800}
 .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-top:14px}
 .dpad{display:flex;gap:10px}
+.jump-wrap{display:flex;justify-content:flex-end}
 .ctrl-btn{width:64px;height:64px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-size:24px;display:grid;place-items:center;box-shadow:0 4px 0 var(--line);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
 .ctrl-btn:active,.ctrl-btn.active{background:#FFE58A;transform:translateY(2px)}
 .jump-btn{width:76px;height:76px;border-radius:50%;background:var(--accent);color:#fff;border:3px solid #7A000A;font-size:15px;font-weight:900;box-shadow:0 5px 0 #7A000A}
@@ -65,6 +69,32 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#5C94FC
 .progress{height:10px;background:#E5E7EB;border-radius:999px;overflow:hidden;margin-top:12px;border:1px solid var(--line)}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));width:0%}
 .progress-label{display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-top:6px;color:var(--muted)}
+/* ===== 横向き全画面レイアウト(スマホ横持ち / 全画面表示中) ===== */
+.mini-btn{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+body.immersive{overflow:hidden;background:#000;overscroll-behavior:none}
+body.immersive .topbar,body.immersive .progress,body.immersive .progress-label,body.immersive .info,body.immersive .ls-hide{display:none}
+body.immersive .wrap{max-width:none;padding:0}
+body.immersive .game-shell{width:100vw;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none;display:flex;align-items:center;justify-content:center}
+body.immersive canvas{width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));height:auto;flex:none}
+body.immersive .hud{left:50%;right:auto;transform:translateX(-50%);width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));padding:6px 12px;font-size:12px}
+body.immersive .hud b{font-size:15px}
+body.immersive .overlay{position:fixed;inset:0;z-index:50;overflow-y:auto;align-items:flex-start;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left))}
+body.immersive .panel{margin:auto;max-width:580px;padding:12px 14px;box-shadow:4px 4px 0 #1E2430}
+body.immersive .panel h1{font-size:22px;margin:2px 0 4px}
+body.immersive .panel h1 br{display:none}
+body.immersive .panel p{font-size:12px;line-height:1.5;margin:4px 0}
+body.immersive .panel .btn{min-height:44px;padding:9px 18px;font-size:15px}
+body.immersive .stage-select{margin:6px 0 8px}
+body.immersive .controls{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;pointer-events:none;
+  padding:0 max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+body.immersive .controls>*{pointer-events:auto}
+body.immersive .dpad{gap:14px;opacity:.6}
+body.immersive .ctrl-btn{width:68px;height:68px}
+body.immersive .jump-btn{width:84px;height:84px;opacity:.65}
+body.immersive .hint{font-size:0;line-height:0;opacity:.75;display:flex;gap:6px;align-items:center}
+body.immersive .hint br{display:none}
+body.immersive .hint .mini-btn{margin:0;padding:6px 10px;font-size:11px;line-height:1.2}
+@media (hover:hover) and (pointer:fine){ body.immersive .dpad,body.immersive .jump-wrap{display:none} body.immersive .controls{justify-content:center} }
 </style>
 </head>
 <body>
@@ -92,15 +122,18 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#5C94FC
 
     <div class="overlay" id="overlay">
       <div class="panel" id="panelStart">
-        <div style="font-size:36px">🍄 ⭐ 🪙</div>
+        <div class="ls-hide" style="font-size:36px">🍄 ⭐ 🪙</div>
         <h1>スーパーランナー<br><em>大冒険！</em></h1>
-        <p>敵は踏めば倒せるよ。横から当たるとダメージ！<br>「？」ブロックを下から叩くとコインが出る。<br>穴に落ちないようにゴールを目指そう。</p>
-        <div class="keys"><span class="key">← → 移動</span><span class="key">SPACE / ↑ ジャンプ</span><span class="key">長押しで高くジャンプ</span><span class="key">スマホは下のボタン</span></div>
+        <p class="ls-hide">敵は踏めば倒せるよ。横から当たるとダメージ！<br>「？」ブロックを下から叩くとコインが出る。<br>穴に落ちないようにゴールを目指そう。</p>
+        <div class="keys ls-hide"><span class="key">← → 移動</span><span class="key">SPACE / ↑ ジャンプ</span><span class="key">長押しで高くジャンプ</span><span class="key">スマホは下のボタン</span></div>
+        <p style="margin-bottom:0">ステージを選んでスタート</p>
+        <div class="stage-select" id="stageSelect"></div>
         <button class="btn" id="startBtn">▶ ゲームスタート</button>
-        <p style="font-size:12px">BGMなし・効果音つき / 音はスタート後に鳴ります</p>
+        <button class="btn secondary fs-btn" type="button">⛶ 全画面</button>
+        <p class="ls-hide" style="font-size:12px">BGM・効果音つき / 音はスタート後に鳴ります<br>スマホは横向きにすると画面いっぱいで遊べます</p>
       </div>
       <div class="panel hidden" id="panelEnd" style="display:none">
-        <div style="font-size:36px" id="endEmoji">🏁</div>
+        <div class="ls-hide" style="font-size:36px" id="endEmoji">🏁</div>
         <h1 id="endTitle">ゴール！</h1>
         <p id="endText"></p>
         <div style="display:flex;gap:18px;justify-content:center;font-family:DotGothic16,sans-serif;font-size:18px;margin:12px 0">
@@ -108,6 +141,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#5C94FC
         </div>
         <button class="btn" id="retryBtn">もう一度遊ぶ</button>
         <button class="btn secondary" id="continueBtn" style="display:none">つづきから</button>
+        <button class="btn secondary" id="menuBtn" style="margin-top:8px">ステージ選択</button>
       </div>
     </div>
   </div>
@@ -120,8 +154,8 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#5C94FC
       <button class="ctrl-btn" id="btnLeft" aria-label="左">◀</button>
       <button class="ctrl-btn" id="btnRight" aria-label="右">▶</button>
     </div>
-    <div class="hint">キーボードでも遊べます<br>←→移動 / Spaceジャンプ<br><button id="soundBtn" style="margin-top:6px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:800;cursor:pointer">🔊 サウンド ON</button></div>
-    <div style="display:flex;justify-content:flex-end"><button class="ctrl-btn jump-btn" id="btnJump">JUMP<br><span style="font-size:20px">↑</span></button></div>
+    <div class="hint">キーボードでも遊べます<br>←→移動 / Spaceジャンプ<br><button id="soundBtn" class="mini-btn" style="margin-top:6px">🔊 サウンド ON</button> <button class="mini-btn fs-btn" type="button" style="margin-top:6px">⛶ 全画面</button></div>
+    <div class="jump-wrap"><button class="ctrl-btn jump-btn" id="btnJump">JUMP<br><span style="font-size:20px">↑</span></button></div>
   </div>
 
   <div class="info">
@@ -138,6 +172,48 @@ let WORLD_W=4320;
 let audioCtx=null, soundOn=true;
 function beep(freq,dur,type='square',vol=0.12,slide=0){ if(!soundOn) return; try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type=type; o.frequency.value=freq; if(slide) o.frequency.exponentialRampToValueAtTime(slide, audioCtx.currentTime+dur); g.gain.value=vol; g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur); o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur);}catch(e){} }
 const sJump=()=>beep(280,0.18,'square',0.1,720), sCoin=()=>{beep(990,0.08,'square',0.1); setTimeout(()=>beep(1320,0.22,'square',0.1),70)}, sStomp=()=>beep(500,0.15,'square',0.12,120), sHit=()=>beep(200,0.3,'sawtooth',0.12,60), sClear=()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.22,'square',0.11),i*110))};
+
+// ===== BGM（Web Audio で鳴らすオリジナルのチップチューン）=====
+// ステージごとに1曲。mel は「音名/長さ(8分音符の数)」を並べたもの（r は休符）、bass は半小節ごとのルート音。
+// ステージを増やしたら BGM にも1曲足す（足りない場合は先頭から使い回す）。
+const NOTE_IX={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function noteFreq(n){ const m=/^([A-G])(#|b)?(\d)$/.exec(n); const s=NOTE_IX[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+(+m[3]+1)*12; return 440*Math.pow(2,(s-69)/12); }
+function parseMel(str){ const out=[]; str.trim().split(/\s+/).forEach(t=>{ const [n,l]=t.split('/'), len=+l; out.push(n==='r'?null:{f:noteFreq(n),len}); for(let i=1;i<len;i++) out.push(null); }); return out; }
+const parseBass=str=>str.trim().split(/\s+/).map(noteFreq);
+const BGM=[
+  { bpm:150, wave:'square', // はじまりの草原：明るく元気に
+    mel:parseMel(`E5/1 G5/1 C6/2 G5/1 E5/1 G5/2  A5/1 C6/1 E6/2 C6/1 A5/1 C6/2
+                  A5/2 F5/1 A5/1 C6/2 A5/2        B5/1 A5/1 G5/2 D5/2 G5/2
+                  E5/1 G5/1 C6/2 E6/2 D6/1 C6/1  A5/2 C6/1 A5/1 E5/2 r/2
+                  F5/1 A5/1 C6/2 B5/1 D6/1 G5/2  C6/3 G5/1 C6/2 r/2`),
+    bass:parseBass('C3 C3 A2 A2 F2 F2 G2 G2 C3 C3 A2 A2 F2 G2 C3 C3') },
+  { bpm:138, wave:'square', // 夕やけの谷：少し切なく
+    mel:parseMel(`D5/2 F5/1 A5/1 D6/2 C6/1 A5/1  Bb5/2 D6/1 Bb5/1 F5/2 G5/2
+                  A5/2 F5/1 A5/1 C6/3 A5/1        G5/2 E5/1 G5/1 C6/2 Bb5/1 G5/1
+                  A5/1 D6/1 F6/2 E6/1 D6/1 A5/2  Bb5/2 D6/2 F6/1 D6/1 Bb5/2
+                  C6/1 E6/1 G6/2 E6/1 C6/1 E6/2  D6/4 A5/2 r/2`),
+    bass:parseBass('D3 D3 Bb2 Bb2 F2 F2 C3 C3 D3 D3 Bb2 Bb2 C3 C3 D3 D3') },
+  { bpm:144, wave:'triangle', // 星空の雪山：澄んだ音で緊張感
+    mel:parseMel(`A5/2 E5/1 A5/1 C6/2 B5/1 A5/1  F5/2 A5/1 C6/1 F6/2 E6/1 C6/1
+                  E6/2 C6/1 G5/1 E5/2 G5/2        D6/2 B5/1 G5/1 D5/2 B5/2
+                  C6/1 E6/1 A6/2 G6/1 E6/1 C6/2  A5/1 C6/1 F6/2 E6/1 C6/1 A5/2
+                  G#5/2 B5/1 E6/1 G#6/2 E6/1 B5/1  A5/4 E6/2 r/2`),
+    bass:parseBass('A2 A2 F2 F2 C3 C3 G2 G2 A2 A2 F2 F2 E2 E2 A2 A2') },
+];
+let bgmTimer=null, bgmOut=null, bgmSong=null, bgmStep=0, bgmNext=0, noiseBuf=null;
+function bgmNote(f,t,dur,type,vol){ const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(vol,t); g.gain.setValueAtTime(vol,t+dur*0.7); g.gain.linearRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(bgmOut); o.start(t); o.stop(t+dur+0.02); }
+function bgmHat(t){ if(!noiseBuf){ noiseBuf=audioCtx.createBuffer(1,2205,44100); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+  const src=audioCtx.createBufferSource(), hp=audioCtx.createBiquadFilter(), g=audioCtx.createGain(); src.buffer=noiseBuf; hp.type='highpass'; hp.frequency.value=6000; g.gain.setValueAtTime(0.035,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.04); src.connect(hp); hp.connect(g); g.connect(bgmOut); src.start(t); src.stop(t+0.05); }
+// 少し先の音まで予約していく方式（タイマーが多少ずれてもテンポが乱れない）
+function bgmTick(){ if(!bgmOut) return; const s=bgmSong, sd=30/s.bpm, now=audioCtx.currentTime; if(bgmNext<now) bgmNext=now+0.05;
+  while(bgmNext<now+0.15){ const i=bgmStep%s.mel.length, m=s.mel[i]; if(m) bgmNote(m.f,bgmNext,m.len*sd*0.92,s.wave,s.wave==='triangle'?0.11:0.045);
+    const b=s.bass[Math.floor(i/4)%s.bass.length]; if(i%2===0) bgmNote(i%4===0?b:b*2,bgmNext,sd*1.6,'triangle',0.1); else bgmHat(bgmNext);
+    bgmStep++; bgmNext+=sd; } }
+function startBgm(i){ stopBgm(); try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume();
+    bgmOut=audioCtx.createGain(); bgmOut.gain.value=soundOn?1:0; bgmOut.connect(audioCtx.destination); bgmSong=BGM[i%BGM.length]; bgmStep=0; bgmNext=audioCtx.currentTime+0.08; bgmTimer=setInterval(bgmTick,25); bgmTick(); }catch(e){} }
+function stopBgm(){ if(bgmTimer){ clearInterval(bgmTimer); bgmTimer=null; } if(bgmOut){ const g=bgmOut; bgmOut=null; try{ g.gain.setTargetAtTime(0,audioCtx.currentTime,0.03); setTimeout(()=>g.disconnect(),300); }catch(e){} } }
+// タブを離れている間は音を止める
+document.addEventListener('visibilitychange',()=>{ if(!audioCtx) return; if(document.hidden) audioCtx.suspend(); else if(state==='playing') audioCtx.resume(); });
 
 let state='menu', score=0, coins=0, lives=3, timeLeft=300, timerAcc=0, camX=0, frame=0, bestTime=null;
 let solids=[], coinsArr=[], enemies=[], particles=[], floatTexts=[], qblocks=[];
@@ -379,7 +455,7 @@ function loop(ts){ const dt=Math.min(50, ts-last||16); last=ts; step(dt); draw()
 buildLevel(); resetPlayer(70); resetGame(); requestAnimationFrame(loop);
 
 function endGame(cleared,title,text){
-  state=cleared?'clear':'over'; if(cleared) sClear();
+  state=cleared?'clear':'over'; stopBgm(); if(cleared) sClear();
   const last=stageIdx===STAGES.length-1, n=stageIdx+1;
   if(cleared) totalElapsed+=stage.time-Math.ceil(timeLeft);
   document.getElementById('overlay').classList.remove('hidden');
@@ -395,17 +471,41 @@ function endGame(cleared,title,text){
   if(cleared && !last){ cb.style.display=''; cb.className='btn'; cb.textContent='▶ 次のステージへ'; rb.className='btn secondary'; rb.textContent='最初から'; }
   else if(!cleared && stageIdx>0){ cb.style.display=''; cb.className='btn'; cb.textContent='ステージ'+n+'からやり直す'; rb.className='btn secondary'; rb.textContent='最初から'; }
   else { cb.style.display='none'; rb.className='btn'; rb.textContent='もう一度遊ぶ'; }
-  if(cleared && last){ if(!bestTime||totalElapsed<bestTime){ bestTime=totalElapsed; document.getElementById('bestLabel').textContent='ベスト '+totalElapsed+'秒 / '+score+'点'; } }
+  if(cleared && last && runFromStart){ if(!bestTime||totalElapsed<bestTime){ bestTime=totalElapsed; document.getElementById('bestLabel').textContent='ベスト '+totalElapsed+'秒 / '+score+'点'; } }
 }
-function beginStage(i){ stageIdx=i; timeLeft=STAGES[i].time; timerAcc=0; buildLevel(); resetPlayer(70); stageStartScore=score; stageStartCoins=coins; introT=150; updateHUD(); state='playing'; document.getElementById('overlay').classList.add('hidden'); }
-function startGame(){ if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); score=0; coins=0; lives=3; totalElapsed=0; beginStage(START_STAGE); }
+function beginStage(i){ stageIdx=i; timeLeft=STAGES[i].time; timerAcc=0; buildLevel(); resetPlayer(70); stageStartScore=score; stageStartCoins=coins; introT=150; updateHUD(); state='playing'; document.getElementById('overlay').classList.add('hidden'); startBgm(i); }
+let selStage=START_STAGE, runFromStart=true;
+function startGame(from){ if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); const i=(typeof from==='number')?from:0; score=0; coins=0; lives=3; totalElapsed=0; runFromStart=(i===0); beginStage(i); }
 function continueGame(){ if(state==='clear'){ if(stageIdx<STAGES.length-1) beginStage(stageIdx+1); } else if(state==='over'){ score=stageStartScore; coins=stageStartCoins; lives=3; beginStage(stageIdx); } }
-document.getElementById('startBtn').addEventListener('click',startGame);
-document.getElementById('retryBtn').addEventListener('click',startGame);
+document.getElementById('startBtn').addEventListener('click',()=>startGame(selStage));
+document.getElementById('retryBtn').addEventListener('click',()=>startGame(0));
+// ステージ選択
+const stageSelectEl=document.getElementById('stageSelect');
+function selectStage(i){ selStage=i; Array.from(stageSelectEl.children).forEach((b,j)=>{ b.classList.toggle('selected',j===i); b.setAttribute('aria-pressed',j===i?'true':'false'); });
+  if(state==='menu'){ stageIdx=i; timeLeft=STAGES[i].time; buildLevel(); resetPlayer(70); updateHUD(); } }
+STAGES.forEach((L,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='stage-btn'; b.textContent='STAGE '+(i+1)+' '+L.name; b.addEventListener('click',()=>selectStage(i)); stageSelectEl.appendChild(b); });
+selectStage(START_STAGE);
+document.getElementById('menuBtn').addEventListener('click',()=>{ state='menu'; score=0; coins=0; lives=3; document.getElementById('panelEnd').style.display='none'; document.getElementById('panelStart').style.display=''; selectStage(stageIdx); });
 document.getElementById('continueBtn').addEventListener('click',continueGame);
-document.getElementById('soundBtn').addEventListener('click',e=>{ soundOn=!soundOn; e.target.textContent=soundOn?'🔊 サウンド ON':'🔇 サウンド OFF'; if(soundOn) sCoin(); });
+document.getElementById('soundBtn').addEventListener('click',e=>{ soundOn=!soundOn; e.target.textContent=soundOn?'🔊 サウンド ON':'🔇 サウンド OFF'; if(bgmOut) bgmOut.gain.value=soundOn?1:0; if(soundOn) sCoin(); });
 // click canvas to focus / also tap jump? canvas tap = jump buffer
 canvas.addEventListener('pointerdown',()=>{ if(state==='playing'&&player) player.jumpBuf=8; keys.jump=true; jumpHeld=true; setTimeout(()=>{keys.jump=false; jumpHeld=false;},180); });
+// ===== 横向き全画面レイアウト =====
+// スマホを横向きにしたとき、または全画面表示中は body.immersive を付けて画面いっぱいに表示する
+const mqImmersive=window.matchMedia('(orientation:landscape) and (max-height:520px)');
+const fsRoot=document.documentElement, fsRequest=fsRoot.requestFullscreen||fsRoot.webkitRequestFullscreen;
+function isFullscreen(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
+function updateImmersive(){ const on=mqImmersive.matches||isFullscreen(); document.body.classList.toggle('immersive',on); if(on) window.scrollTo(0,0);
+  document.querySelectorAll('.fs-btn').forEach(b=>{ b.textContent=isFullscreen()?'✕ 全画面を終了':'⛶ 全画面'; }); }
+function toggleFullscreen(){
+  if(isFullscreen()){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; }
+  Promise.resolve(fsRequest.call(fsRoot)).then(()=>{ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); }).catch(()=>{});
+}
+document.querySelectorAll('.fs-btn').forEach(b=>{ if(fsRequest) b.addEventListener('click',toggleFullscreen); else b.style.display='none'; }); // iPhone の Safari は全画面APIがないのでボタンを隠す
+if(mqImmersive.addEventListener) mqImmersive.addEventListener('change',updateImmersive); else mqImmersive.addListener(updateImmersive);
+document.addEventListener('fullscreenchange',updateImmersive); document.addEventListener('webkitfullscreenchange',updateImmersive);
+document.querySelector('.controls').addEventListener('contextmenu',e=>e.preventDefault());
+updateImmersive();
 </script>
 </body>
 </html>
