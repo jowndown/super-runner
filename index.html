@@ -205,6 +205,24 @@ const BGM=[
                   C6/1 E6/1 A6/2 G6/1 E6/1 C6/2  A5/1 C6/1 F6/2 E6/1 C6/1 A5/2
                   G#5/2 B5/1 E6/1 G#6/2 E6/1 B5/1  A5/4 E6/2 r/2`),
     bass:parseBass('A2 A2 F2 F2 C3 C3 G2 G2 A2 A2 F2 F2 E2 E2 A2 A2') },
+  { bpm:126, wave:'triangle', // しずかな深い森：ゆったり、少し不思議に
+    mel:parseMel(`E5/2 G5/1 B5/1 E6/2 D6/1 B5/1  C6/2 G5/1 E5/1 G5/2 A5/2
+                  A5/2 F#5/1 A5/1 D6/3 A5/1       B5/2 F#5/1 D#5/1 F#5/2 r/2
+                  E5/1 G5/1 B5/2 A5/1 G5/1 E5/2  C6/1 E6/1 G6/2 E6/1 C6/1 G5/2
+                  A5/2 C6/1 E6/1 D#6/2 B5/1 F#5/1  E5/4 B5/2 r/2`),
+    bass:parseBass('E2 E2 C3 C3 D3 D3 B2 B2 E2 E2 C3 C3 A2 B2 E2 E2') },
+  { bpm:156, wave:'square', // 雲の上の空島：軽やかに駆け上がる
+    mel:parseMel(`D5/1 G5/1 B5/2 D6/1 B5/1 G5/2  E5/1 G5/1 B5/2 E6/2 D6/1 B5/1
+                  C6/2 E6/1 G6/1 E6/2 C6/2        D6/1 C6/1 B5/1 A5/1 F#5/2 A5/2
+                  G5/1 B5/1 D6/2 G6/2 F#6/1 D6/1  E6/2 B5/1 G5/1 B5/2 r/2
+                  C6/1 E6/1 G6/2 F#6/1 A6/1 D6/2  G6/3 D6/1 G6/2 r/2`),
+    bass:parseBass('G2 G2 E2 E2 C3 C3 D3 D3 G2 G2 E2 E2 C3 D3 G2 G2') },
+  { bpm:164, wave:'sawtooth', // 火山のふもと：速くて緊迫した最終ステージ
+    mel:parseMel(`C5/1 C5/1 Eb5/1 G5/1 C6/2 Bb5/1 G5/1  Ab5/2 C6/1 Ab5/1 Eb5/2 F5/2
+                  Bb5/1 Bb5/1 D6/1 F6/1 D6/2 Bb5/2      G5/1 B5/1 D6/2 G6/1 F6/1 D6/2
+                  C6/1 Eb6/1 G6/2 F6/1 Eb6/1 C6/2       Ab5/1 C6/1 Eb6/2 D6/1 C6/1 Ab5/2
+                  G5/2 B5/1 D6/1 F6/2 D6/1 B5/1         C6/4 G5/2 r/2`),
+    bass:parseBass('C3 C3 Ab2 Ab2 Bb2 Bb2 G2 G2 C3 C3 Ab2 Ab2 G2 G2 C3 C3') },
 ];
 let bgmTimer=null, bgmOut=null, bgmSong=null, bgmStep=0, bgmNext=0, noiseBuf=null;
 function bgmNote(f,t,dur,type,vol){ const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(vol,t); g.gain.setValueAtTime(vol,t+dur*0.7); g.gain.linearRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(bgmOut); o.start(t); o.stop(t+dur+0.02); }
