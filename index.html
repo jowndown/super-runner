@@ -337,6 +337,49 @@ window.addEventListener('blur',releaseAllInput); window.addEventListener('pagehi
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) releaseAllInput(); });
 
 function rectHit(a,b){ return a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y; }
+// ---- コイン描画（金属の質感・厚み・刻印つき） ----
+const COIN_R=11, COIN_S=4;
+const coinSprite=(()=>{ const S=COIN_S, R=COIN_R*S, cv=document.createElement('canvas'); cv.width=cv.height=R*2; const g=cv.getContext('2d'); g.translate(R,R);
+  const TAU=Math.PI*2;
+  // 外周リム（左上から光が当たる金属グラデーション）
+  let gr=g.createLinearGradient(-R,-R,R,R); gr.addColorStop(0,'#FFF2A8'); gr.addColorStop(0.35,'#F7C21E'); gr.addColorStop(0.7,'#D08A00'); gr.addColorStop(1,'#8F5A00');
+  g.fillStyle=gr; g.beginPath(); g.arc(0,0,R,0,TAU); g.fill();
+  g.strokeStyle='#7A4B00'; g.lineWidth=S*0.8; g.beginPath(); g.arc(0,0,R-S*0.4,0,TAU); g.stroke();
+  // 一段へこんだ内側の面（グラデーションを逆向きにして凹みを表現）
+  const r2=R*0.74; gr=g.createLinearGradient(-r2,-r2,r2,r2); gr.addColorStop(0,'#C48200'); gr.addColorStop(0.45,'#F3BA18'); gr.addColorStop(1,'#FFE777');
+  g.fillStyle=gr; g.beginPath(); g.arc(0,0,r2,0,TAU); g.fill();
+  g.strokeStyle='rgba(110,65,0,.6)'; g.lineWidth=S*0.5; g.beginPath(); g.arc(0,0,r2,0,TAU); g.stroke();
+  // 浮き彫りの星
+  const star=(ox,oy)=>{ g.beginPath(); for(let i=0;i<10;i++){ const rr=(i%2?0.42:1)*r2*0.74, an=-Math.PI/2+i*Math.PI/5; g[i?'lineTo':'moveTo'](ox+Math.cos(an)*rr, oy+Math.sin(an)*rr); } g.closePath(); };
+  g.fillStyle='#8E5900'; star(S*0.55,S*0.65); g.fill();
+  g.fillStyle='#FFF8C4'; star(-S*0.4,-S*0.45); g.fill();
+  gr=g.createLinearGradient(-r2,-r2,r2,r2); gr.addColorStop(0,'#FFE96A'); gr.addColorStop(1,'#E39C00'); g.fillStyle=gr; star(0,0); g.fill();
+  // 左上のやわらかい照り
+  g.globalCompositeOperation='source-atop'; gr=g.createRadialGradient(-R*0.4,-R*0.45,0,-R*0.4,-R*0.45,R*0.95); gr.addColorStop(0,'rgba(255,255,255,.6)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr; g.fillRect(-R,-R,R*2,R*2);
+  return cv; })();
+function drawCoin(cx,cy,a,scale=1,spark=-1){
+  const R=COIN_R*scale, c=Math.cos(a), s=Math.sin(a), ac=Math.abs(c), TH=4*scale, base=ctx.globalAlpha;
+  const fx=(c>=0?1:-1)*s*TH/2, rx=Math.max(ac*R,0.6);   // 手前の面の位置と見かけの幅
+  ctx.save(); ctx.translate(cx,cy);
+  // 側面（厚み）
+  const eg=ctx.createLinearGradient(0,-R,0,R); eg.addColorStop(0,'#A86C00'); eg.addColorStop(0.3,'#F0BC2A'); eg.addColorStop(0.62,'#B97A00'); eg.addColorStop(1,'#6E4300');
+  ctx.fillStyle=eg; ctx.beginPath(); ctx.ellipse(-fx,0,rx,R,0,0,Math.PI*2); ctx.fill();
+  const ex=Math.min(-fx,fx), ew=Math.abs(fx)*2; ctx.fillRect(ex,-R,ew,R*2);
+  if(ew>1.4){ ctx.strokeStyle='rgba(80,45,0,.35)'; ctx.lineWidth=1; ctx.beginPath(); for(let y=-R+2.5;y<R-1;y+=3){ ctx.moveTo(ex,y); ctx.lineTo(ex+ew,y); } ctx.stroke(); }  // ギザギザ
+  // 表面
+  ctx.save(); ctx.translate(fx,0); ctx.scale(rx/R,1);
+  ctx.drawImage(coinSprite,-R,-R,R*2,R*2);
+  ctx.beginPath(); ctx.arc(0,0,R,0,Math.PI*2); ctx.clip();
+  ctx.globalAlpha=base*(1-ac)*0.4; ctx.fillStyle='#4E2E00'; ctx.fillRect(-R,-R,R*2,R*2);   // 斜めを向くほど暗く
+  let u=((a/Math.PI)%1+1)%1; if(u>0.5) u-=1;                                               // 正面を向く瞬間に光の帯が走る
+  if(Math.abs(u)<0.2){ ctx.globalAlpha=base*0.7*(1-Math.abs(u)/0.2); ctx.fillStyle='#fff'; ctx.rotate(-0.5); ctx.fillRect(u/0.2*R*1.5-R*0.22,-R*1.5,R*0.44,R*3); }
+  ctx.restore();
+  // キラッ
+  if(spark>=0){ const k=Math.sin(spark*Math.PI)*6*scale, px=R*0.45, py=-R*0.55; ctx.globalAlpha=base*0.95; ctx.fillStyle='#fff'; ctx.beginPath();
+    ctx.moveTo(px,py-k); ctx.quadraticCurveTo(px,py,px+k,py); ctx.quadraticCurveTo(px,py,px,py+k); ctx.quadraticCurveTo(px,py,px-k,py); ctx.quadraticCurveTo(px,py,px,py-k); ctx.fill(); }
+  ctx.restore();
+}
 function addParticles(x,y,color,n=10){ for(let i=0;i<n;i++) particles.push({x,y,vx:(Math.random()-0.5)*4,vy:-Math.random()*4-1,life:22+Math.random()*14,color,size:3+Math.random()*4}); }
 function addText(x,y,text,color='#fff'){ floatTexts.push({x,y,text,color,life:50}); }
 
@@ -453,11 +496,11 @@ function draw(){
     else if(s.type==='platform'){ ctx.fillStyle=T.grass; ctx.fillRect(s.x,y,s.w,s.h); ctx.fillStyle='#8B5A2B'; ctx.fillRect(s.x+8,y+s.h,8,14); ctx.fillRect(s.x+s.w-16,y+s.h,8,14); }
   });
   // coins
-  coinsArr.forEach(c=>{ if(c.taken) return; const sc=Math.abs(Math.cos(frame*0.08+c.phase)); const w=6+sc*16; ctx.save(); ctx.translate(c.x+11,c.y+11+Math.sin(frame*0.06+c.phase)*2); ctx.fillStyle='#FBD000'; ctx.beginPath(); ctx.ellipse(0,0,w/2,11,0,0,Math.PI*2); ctx.fill(); ctx.strokeStyle='#B7950B'; ctx.lineWidth=2; ctx.stroke(); ctx.fillStyle='#FFF59D'; ctx.beginPath(); ctx.ellipse(0,0,w/4,6,0,0,Math.PI*2); ctx.fill(); ctx.restore(); });
+  coinsArr.forEach(c=>{ if(c.taken || c.x<camX-40 || c.x>camX+W+40) return; const sp=((frame+c.phase*37)%150)/16; drawCoin(c.x+11, c.y+11+Math.sin(frame*0.06+c.phase)*2, frame*0.08+c.phase, 1, sp<1?sp:-1); });
   // enemies
   enemies.forEach(en=>{ if(!en.alive && en.squish<=0) return; ctx.save(); ctx.translate(en.x,en.y); if(!en.alive){ ctx.fillStyle='#8B5A2B'; ctx.fillRect(2,24,28,8); ctx.restore(); return; } const bob=Math.sin(frame*0.2+en.x)*1.5; ctx.translate(0,bob*0.3); ctx.fillStyle='#8B5A2B'; ctx.beginPath(); ctx.ellipse(16,16,16,14,0,Math.PI,0); ctx.fill(); ctx.fillRect(0,16,32,10); ctx.fillStyle='#FFE0B2'; ctx.fillRect(6,14,20,10); ctx.fillStyle='#000'; ctx.fillRect(9,16,4,6); ctx.fillRect(19,16,4,6); ctx.strokeStyle='#000'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(6,12); ctx.lineTo(13,15); ctx.moveTo(26,12); ctx.lineTo(19,15); ctx.stroke(); const footOffset=Math.sin(frame*0.3)*4; ctx.fillStyle='#5D4037'; ctx.fillRect(2+footOffset,28,12,5); ctx.fillRect(18-footOffset,28,12,5); ctx.restore(); });
   // particles
-  particles.forEach(p=>{ ctx.globalAlpha=Math.max(0,p.life/25); if(p.coin){ ctx.fillStyle='#FBD000'; ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fill(); } else { ctx.fillStyle=p.color; ctx.fillRect(p.x,p.y,p.size,p.size);} ctx.globalAlpha=1; });
+  particles.forEach(p=>{ ctx.globalAlpha=Math.max(0,p.life/25); if(p.coin){ drawCoin(p.x,p.y,frame*0.45,0.95,-1); } else { ctx.fillStyle=p.color; ctx.fillRect(p.x,p.y,p.size,p.size);} ctx.globalAlpha=1; });
   floatTexts.forEach(t=>{ ctx.globalAlpha=Math.max(0,t.life/50); ctx.fillStyle=t.color; ctx.font='bold 15px "DotGothic16",sans-serif'; ctx.strokeStyle='rgba(0,0,0,0.6)'; ctx.lineWidth=3; ctx.strokeText(t.text,t.x,t.y); ctx.fillText(t.text,t.x,t.y); ctx.globalAlpha=1; });
   // player
   if(player && !(player.inv>0 && Math.floor(frame/4)%2===0 && state==='playing')){
